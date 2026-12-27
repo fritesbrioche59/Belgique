@@ -1,0 +1,73 @@
+name: Garde-fous du dépôt
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  branch-policy:
+    name: Politique de branches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier que seul develop peut cibler main
+        if: github.base_ref == 'main' && github.head_ref != 'develop'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "::error::Seule la branche 'develop' peut être fusionnée dans 'main' (branche source détectée : '${HEAD_REF}')."
+          echo "Veuillez cibler la branche 'develop' pour votre Pull Request."
+          exit 1
+      - name: Politique de branches OK
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: echo "Cible '${BASE_REF}' depuis '${HEAD_REF}' autorisée."
+
+  file-hygiene:
+    name: Hygiène des fichiers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Vérifier PDF, taille maximale (5 Mo) et fichiers .env
+        shell: bash
+        run: |
+          set -euo pipefail
+          max_bytes=5242880
+          errors=0
+
+          while IFS= read -r -d '' file; do
+            lower="${file,,}"
+            base="$(basename "$file")"
+
+            if [[ "$lower" == *.pdf ]]; then
+              echo "::error file=$file::Fichier PDF interdit dans Git. Déposez-le sur le Google Drive partagé du projet."
+              errors=1
+            fi
+
+            if [[ -f "$file" ]]; then
+              size="$(stat -c%s "$file")"
+              if (( size > max_bytes )); then
+                echo "::error file=$file::Fichier trop volumineux (${size} octets > 5 Mo). Déposez les fichiers lourds sur le Google Drive partagé."
+                errors=1
+              fi
+            fi
+
+            if [[ "$base" == ".env" || "$base" == .env.* ]]; then
+              if [[ "$base" != ".env.example" && "$base" != ".env.sample" ]]; then
+                echo "::error file=$file::Fichier d'environnement interdit dans Git (risque de fuite de secrets)."
+                errors=1
+              fi
+            fi
+          done < <(git ls-files -z)
+
+          if (( errors != 0 )); then
+            exit 1
+          fi
+          echo "Hygiène des fichiers vérifiée avec succès."

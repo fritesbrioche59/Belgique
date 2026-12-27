@@ -1,0 +1,38 @@
+name: Ajouter / corriger des QCM
+description: Proposer un lot de questions ou signaler une correction dans une banque de QCM
+labels:
+  - data / qcm
+body:
+  - type: dropdown
+    id: subject
+    attributes:
+      label: Matière
+      options:
+        - Mathématiques
+        - Physique
+        - Chimie
+        - Biologie
+        - Communication
+    validations:
+      required: true
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapitre / Thème
+      placeholder: Ex. Cinématique, Acides-bases, Éthique médicale...
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source (annale, cours, référence Drive)
+      placeholder: Ex. ARES 2024 – Partie 1 (fichier disponible sur Google Drive)
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: Détails
+      description: Décrivez les questions à ajouter, modifier ou corriger (ne joignez pas de PDF lourd ici, utilisez le Drive).
+    validations:
+      required: true

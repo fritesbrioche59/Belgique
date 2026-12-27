@@ -1,0 +1,33 @@
+# Dépendances
+node_modules/
+.pnp
+.pnp.js
+
+# Builds & cache
+.next/
+dist/
+build/
+out/
+
+# Variables d'environnement (clés API, Supabase, etc.)
+.env
+.env.local
+.env*.local
+
+# Fichiers système & éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Documents lourds (à déposer sur le Google Drive partagé)
+*.pdf
+
+# Caches & builds supplémentaires
+.turbo/
+coverage/
+*.tsbuildinfo
