@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Med Concours BE — Prototype QCM &amp; Cours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Fragment+Mono&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./subjects.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <!-- Vue 1 : Accueil & Slider des 5 matières -->
+  <div id="home-view" class="home-shell">
+    <header class="top-header">
+      <a href="#accueil" id="brand-home" class="brand-wordmark" aria-label="Med Concours BE — Accueil">
+        <span class="brand-bold">Med</span>
+        <span class="brand-light">Concours BE</span>
+      </a>
+
+      <div class="search-wrapper">
+        <form id="search-form" class="search-pill" role="search" autocomplete="off">
+          <button type="submit" class="search-icon-btn" aria-label="Lancer la recherche">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+          </button>
+          <input
+            id="search-input"
+            type="search"
+            aria-label="Rechercher une matière, un cours, un QCM"
+            aria-autocomplete="list"
+            aria-controls="search-results"
+            aria-expanded="false"
+            placeholder="Rechercher une matière, un cours, un QCM..."
+          >
+        </form>
+        <ul id="search-results" class="search-dropdown" role="listbox" aria-label="Résultats de recherche" hidden></ul>
+      </div>
+
+      <nav class="top-nav" aria-label="Navigation principale">
+        <button type="button" class="nav-mode-link" data-default-mode="cours" aria-pressed="true">Cours</button>
+        <button type="button" class="nav-mode-link" data-default-mode="qcm" aria-pressed="false">QCM</button>
+        <div class="menu-anchor">
+          <button type="button" id="menu-button" class="menu-pill-btn" aria-expanded="false" aria-controls="quick-menu">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.8"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.8"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.8"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.8"></rect>
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <div id="quick-menu" class="quick-menu" role="menu" aria-label="Accès rapide aux matières" hidden>
+            <div class="quick-menu-header">
+              <span>5 matières · ARES</span>
+              <span class="quick-menu-badge">Maquette</span>
+            </div>
+            <div id="quick-menu-list" class="quick-menu-list"></div>
+            <div class="quick-menu-divider"></div>
+            <button type="button" id="quick-menu-qcm" class="quick-menu-cta" role="menuitem">
+              <span>Aperçu de la session QCM</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="slider-stage">
+      <div id="slider-track" class="slider-track" role="region" aria-label="Slider des 5 matières du concours de médecine en Belgique" tabindex="0"></div>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="footer-links">
+        <span class="footer-caption">Concours Médecine Belgique · ARES</span>
+        <button type="button" class="footer-mode-link" data-default-mode="cours">Partie Cours</button>
+        <button type="button" class="footer-mode-link" data-default-mode="qcm">Partie QCM</button>
+      </div>
+
+      <div class="slider-controls">
+        <button type="button" id="slider-prev" class="ctrl-pill" aria-label="Matière précédente">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Précédent</span>
+        </button>
+        <button type="button" id="slider-next" class="ctrl-pill" aria-label="Matière suivante">
+          <span>Suivant</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modale floutée Matière : Partie Cours / Partie QCM -->
+  <div id="subject-modal-overlay" class="modal-overlay" hidden>
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-wrapper">
+      <div class="modal-close-row">
+        <button type="button" id="modal-close" class="modal-close-pill" aria-label="Fermer la modale">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Fermer</span>
+        </button>
+      </div>
+
+      <section
+        id="subject-modal-card"
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-subject-title"
+      >
+        <div class="modal-left">
+          <div id="modal-visual" class="modal-visual" aria-hidden="true"></div>
+          <div id="modal-watermark" class="modal-vertical-watermark" aria-hidden="true"></div>
+        </div>
+
+        <div class="modal-right">
+          <div class="modal-header-block">
+            <div class="modal-top-row">
+              <div>
+                <h1 id="modal-subject-title" class="modal-title">Biologie</h1>
+                <p class="modal-subtitle">Concours Médecine Belgique</p>
+              </div>
+
+              <div class="segmented-tabs" role="tablist" aria-label="Section de la matière">
+                <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+                <button type="button" role="tab" id="tab-cours" class="tab-btn" data-tab="cours" aria-selected="true" tabindex="0">
+                  Partie Cours
+                </button>
+                <button type="button" role="tab" id="tab-qcm" class="tab-btn" data-tab="qcm" aria-selected="false" tabindex="-1">
+                  Partie QCM
+                </button>
+              </div>
+            </div>
+
+            <div id="modal-list-panel" class="modal-list-panel" role="tabpanel" aria-labelledby="tab-cours"></div>
+          </div>
+
+          <div id="modal-stats-grid" class="modal-stats-grid" aria-label="Statistiques"></div>
+
+          <div class="modal-cta-row">
+            <button type="button" id="modal-cta-btn" class="modal-cta-btn"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Vue 2 : Interface Session QCM (Maquette vide interactive) -->
+  <div id="qcm-view" class="qcm-shell" hidden>
+    <header class="qcm-header">
+      <button type="button" id="qcm-back-btn" class="ctrl-pill qcm-back-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Retour aux matières</span>
+      </button>
+
+      <div class="qcm-status-group">
+        <span id="qcm-subject-pill" class="qcm-subject-pill">Chimie · Partie QCM</span>
+        <span id="qcm-progress-pill" class="qcm-progress-pill">Question 01 / 03</span>
+      </div>
+
+      <button type="button" id="qcm-timer-btn" class="qcm-timer-pill" title="Cliquer pour tester le chronomètre de la maquette" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 1.5"></path>
+          <path d="M9 2h6"></path>
+        </svg>
+        <span id="qcm-timer-value">--:--</span>
+      </button>
+    </header>
+
+    <main class="qcm-stage">
+      <section id="qcm-card" class="qcm-card" aria-live="polite">
+        <span id="qcm-watermark" class="qcm-watermark" aria-hidden="true">01</span>
+
+        <div id="qcm-card-inner" class="qcm-card-inner">
+          <div class="qcm-statement-box">
+            <span id="qcm-series-label" class="qcm-series-tag">Série QCM 01 — [Intitulé à insérer]</span>
+            <p id="qcm-question-text" class="qcm-question-text">[Énoncé de la question QCM à insérer ici — emplacement maquette]</p>
+          </div>
+
+          <div class="qcm-media-slot">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span id="qcm-media-text">[Schéma / Image à insérer si besoin]</span>
+          </div>
+
+          <div id="qcm-options-grid" class="qcm-options-grid" role="group" aria-label="Propositions de réponse"></div>
+
+          <div id="qcm-feedback" class="qcm-feedback" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="qcm-footer">
+      <button type="button" id="qcm-prev-btn" class="ctrl-pill">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Question précédente</span>
+      </button>
+
+      <button type="button" id="qcm-validate-btn" class="qcm-validate-btn">
+        Valider la réponse
+      </button>
+
+      <button type="button" id="qcm-next-btn" class="ctrl-pill">
+        <span>Question suivante</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Notification sobre pour les actions de la maquette -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
