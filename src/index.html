@@ -12,7 +12,7 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <!-- Vue 1 : Accueil & Slider des 5 matières -->
+  <!-- Vue 1 : Accueil & Grille 3×2 des 5 matières + Infos Concours -->
   <div id="home-view" class="home-shell">
     <header class="top-header">
       <a href="#accueil" id="brand-home" class="brand-wordmark" aria-label="Med Concours BE — Accueil">
@@ -57,7 +57,7 @@
 
           <div id="quick-menu" class="quick-menu" role="menu" aria-label="Accès rapide aux matières" hidden>
             <div class="quick-menu-header">
-              <span>5 matières · ARES</span>
+              <span>5 matières + Infos · ARES</span>
               <span class="quick-menu-badge">Maquette</span>
             </div>
             <div id="quick-menu-list" class="quick-menu-list"></div>
@@ -74,8 +74,8 @@
       </nav>
     </header>
 
-    <main class="slider-stage">
-      <div id="slider-track" class="slider-track" role="region" aria-label="Slider des 5 matières du concours de médecine en Belgique" tabindex="0"></div>
+    <main class="cards-stage">
+      <div id="cards-grid" class="cards-grid" role="region" aria-label="Les 5 matières et les informations du concours de médecine en Belgique"></div>
     </main>
 
     <footer class="bottom-bar">
@@ -85,20 +85,14 @@
         <button type="button" class="footer-mode-link" data-default-mode="qcm">Partie QCM</button>
       </div>
 
-      <div class="slider-controls">
-        <button type="button" id="slider-prev" class="ctrl-pill" aria-label="Matière précédente">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          <span>Précédent</span>
-        </button>
-        <button type="button" id="slider-next" class="ctrl-pill" aria-label="Matière suivante">
-          <span>Suivant</span>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
-      </div>
+      <button type="button" id="footer-infos-btn" class="ctrl-pill">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <circle cx="12" cy="8.5" r="0.6" fill="currentColor"></circle>
+        </svg>
+        <span>Infos Concours</span>
+      </button>
     </footer>
   </div>
 
@@ -136,7 +130,7 @@
                 <p class="modal-subtitle">Concours Médecine Belgique</p>
               </div>
 
-              <div class="segmented-tabs" role="tablist" aria-label="Section de la matière">
+              <div id="modal-tabs" class="segmented-tabs" role="tablist" aria-label="Section de la matière">
                 <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
                 <button type="button" role="tab" id="tab-cours" class="tab-btn" data-tab="cours" aria-selected="true" tabindex="0">
                   Partie Cours

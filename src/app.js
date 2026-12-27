@@ -34,9 +34,8 @@
     quickMenu: document.getElementById("quick-menu"),
     quickMenuList: document.getElementById("quick-menu-list"),
     quickMenuQcm: document.getElementById("quick-menu-qcm"),
-    sliderTrack: document.getElementById("slider-track"),
-    sliderPrev: document.getElementById("slider-prev"),
-    sliderNext: document.getElementById("slider-next"),
+    cardsGrid: document.getElementById("cards-grid"),
+    footerInfosBtn: document.getElementById("footer-infos-btn"),
 
     modalOverlay: document.getElementById("subject-modal-overlay"),
     modalBackdrop: document.getElementById("modal-backdrop"),
@@ -45,7 +44,7 @@
     modalVisual: document.getElementById("modal-visual"),
     modalWatermark: document.getElementById("modal-watermark"),
     modalTitle: document.getElementById("modal-subject-title"),
-    segmentedTabs: document.querySelector(".segmented-tabs"),
+    segmentedTabs: document.getElementById("modal-tabs"),
     tabCours: document.getElementById("tab-cours"),
     tabQcm: document.getElementById("tab-qcm"),
     modalListPanel: document.getElementById("modal-list-panel"),
@@ -112,8 +111,8 @@
       .replace(/"/g, "&quot;");
   }
 
-  // ---------- Rendu initial du Slider et du Menu rapide ----------
-  function renderSliderCards() {
+  // ---------- Rendu initial de la Grille 3×2 et du Menu rapide ----------
+  function renderGridCards() {
     var html = "";
     subjects.forEach(function (subject, idx) {
       html +=
@@ -121,7 +120,7 @@
         'style="--i:' + idx + '; --card-start:' + subject.gradientStart + '; --card-end:' + subject.gradientEnd + '; --card-shadow:' + subject.shadowRgba + ';" ' +
         'aria-label="Ouvrir ' + escapeHtml(subject.name) + '">' +
           '<div class="subject-card-visual" aria-hidden="true">' + getSvg(subject.id, "card-" + subject.id + "-") + '</div>' +
-          '<span class="subject-card-watermark" aria-hidden="true">' + subject.number + '</span>' +
+          '<span class="subject-card-watermark" aria-hidden="true">' + escapeHtml(subject.number) + '</span>' +
           '<div class="subject-card-content">' +
             '<span class="subject-card-badge">' + escapeHtml(subject.badge) + '</span>' +
             '<h2 class="subject-card-title">' + escapeHtml(subject.name) + '</h2>' +
@@ -132,97 +131,21 @@
           '</div>' +
         '</button>';
     });
-    el.sliderTrack.innerHTML = html;
+    el.cardsGrid.innerHTML = html;
   }
 
   function renderQuickMenu() {
     var html = "";
     subjects.forEach(function (subject) {
+      var labelNum = subject.kind === "info" ? "i" : "0" + subject.number;
       html +=
         '<button type="button" class="quick-menu-item" role="menuitem" data-open-subject="' + subject.id + '">' +
           '<span class="search-dot" style="background:' + subject.gradientStart + ';"></span>' +
           '<span>' + escapeHtml(subject.name) + '</span>' +
-          '<span class="quick-menu-num">0' + subject.number + '</span>' +
+          '<span class="quick-menu-num">' + escapeHtml(labelNum) + '</span>' +
         '</button>';
     });
     el.quickMenuList.innerHTML = html;
-  }
-
-  // ---------- Slider : boutons, scroll et drag ----------
-  function getScrollStep() {
-    var firstCard = el.sliderTrack.querySelector(".subject-card");
-    if (!firstCard) return 320;
-    return firstCard.getBoundingClientRect().width + 24;
-  }
-
-  function updateSliderButtons() {
-    var maxScroll = Math.max(0, el.sliderTrack.scrollWidth - el.sliderTrack.clientWidth);
-    el.sliderPrev.disabled = el.sliderTrack.scrollLeft <= 6;
-    el.sliderNext.disabled = el.sliderTrack.scrollLeft >= maxScroll - 6;
-  }
-
-  var drag = { active: false, moved: false, startX: 0, startScroll: 0 };
-
-  function initSliderEvents() {
-    el.sliderPrev.addEventListener("click", function () {
-      el.sliderTrack.scrollBy({ left: -getScrollStep(), behavior: "smooth" });
-    });
-
-    el.sliderNext.addEventListener("click", function () {
-      el.sliderTrack.scrollBy({ left: getScrollStep(), behavior: "smooth" });
-    });
-
-    el.sliderTrack.addEventListener("scroll", updateSliderButtons, { passive: true });
-    window.addEventListener("resize", updateSliderButtons);
-
-    el.sliderTrack.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0 || e.pointerType === "touch") return;
-      drag.active = true;
-      drag.moved = false;
-      drag.startX = e.clientX;
-      drag.startScroll = el.sliderTrack.scrollLeft;
-    });
-
-    window.addEventListener("pointermove", function (e) {
-      if (!drag.active) return;
-      var delta = e.clientX - drag.startX;
-      if (Math.abs(delta) > 6) {
-        drag.moved = true;
-        el.sliderTrack.classList.add("is-dragging");
-      }
-      if (drag.moved) {
-        el.sliderTrack.scrollLeft = drag.startScroll - delta;
-      }
-    });
-
-    window.addEventListener("pointerup", function () {
-      if (!drag.active) return;
-      drag.active = false;
-      el.sliderTrack.classList.remove("is-dragging");
-      setTimeout(function () {
-        drag.moved = false;
-      }, 20);
-    });
-
-    el.sliderTrack.addEventListener("click", function (e) {
-      if (drag.moved) {
-        e.preventDefault();
-        return;
-      }
-      var card = e.target.closest(".subject-card");
-      if (!card) return;
-      openModal(card.getAttribute("data-subject-id"), state.defaultMode);
-    });
-
-    el.sliderTrack.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        el.sliderTrack.scrollBy({ left: getScrollStep(), behavior: "smooth" });
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        el.sliderTrack.scrollBy({ left: -getScrollStep(), behavior: "smooth" });
-      }
-    });
   }
 
   // ---------- Modes par défaut (Cours / QCM) ----------
@@ -244,6 +167,28 @@
   function buildSearchIndex() {
     var items = [];
     subjects.forEach(function (subject) {
+      if (subject.kind === "info") {
+        items.push({
+          subjectId: subject.id,
+          color: subject.gradientStart,
+          title: subject.name,
+          subtitle: subject.subtitle,
+          badge: "Infos",
+          tab: "info"
+        });
+        subject.infoItems.forEach(function (info) {
+          items.push({
+            subjectId: subject.id,
+            color: subject.gradientStart,
+            title: info.title,
+            subtitle: subject.name,
+            badge: "Concours",
+            tab: "info"
+          });
+        });
+        return;
+      }
+
       items.push({
         subjectId: subject.id,
         color: subject.gradientStart,
@@ -334,7 +279,7 @@
     el.menuButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
   }
 
-  // ---------- Modale Matière ----------
+  // ---------- Modale Matière & Modale Infos Concours ----------
   function openModal(subjectId, tab) {
     var subject = findSubject(subjectId);
     clearTimeout(modalCloseTimer);
@@ -343,7 +288,7 @@
 
     lastFocusedBeforeModal = document.activeElement;
     state.activeSubjectId = subject.id;
-    state.modalTab = tab || state.defaultMode;
+    state.modalTab = subject.kind === "info" ? "info" : (tab || state.defaultMode);
 
     applyTheme(subject);
     el.modalVisual.innerHTML = getSvg(subject.id, "modal-" + subject.id + "-");
@@ -378,20 +323,36 @@
   }
 
   function renderModalContent(subject, tab, animate) {
-    state.modalTab = tab;
-    el.segmentedTabs.setAttribute("data-active", tab);
-    el.tabCours.setAttribute("aria-selected", tab === "cours" ? "true" : "false");
-    el.tabCours.setAttribute("tabindex", tab === "cours" ? "0" : "-1");
-    el.tabQcm.setAttribute("aria-selected", tab === "qcm" ? "true" : "false");
-    el.tabQcm.setAttribute("tabindex", tab === "qcm" ? "0" : "-1");
-    el.modalListPanel.setAttribute("aria-labelledby", tab === "cours" ? "tab-cours" : "tab-qcm");
+    var isInfo = subject.kind === "info";
+    state.modalTab = isInfo ? "info" : tab;
 
-    var list = tab === "cours" ? subject.coursItems : subject.qcmItems;
-    var stats = tab === "cours" ? subject.coursStats : subject.qcmStats;
+    el.segmentedTabs.hidden = isInfo;
+
+    var list;
+    var stats;
+    var itemKind;
+
+    if (isInfo) {
+      list = subject.infoItems;
+      stats = subject.infoStats;
+      itemKind = "info";
+      el.modalListPanel.removeAttribute("aria-labelledby");
+    } else {
+      el.segmentedTabs.setAttribute("data-active", tab);
+      el.tabCours.setAttribute("aria-selected", tab === "cours" ? "true" : "false");
+      el.tabCours.setAttribute("tabindex", tab === "cours" ? "0" : "-1");
+      el.tabQcm.setAttribute("aria-selected", tab === "qcm" ? "true" : "false");
+      el.tabQcm.setAttribute("tabindex", tab === "qcm" ? "0" : "-1");
+      el.modalListPanel.setAttribute("aria-labelledby", tab === "cours" ? "tab-cours" : "tab-qcm");
+
+      list = tab === "cours" ? subject.coursItems : subject.qcmItems;
+      stats = tab === "cours" ? subject.coursStats : subject.qcmStats;
+      itemKind = tab;
+    }
 
     el.modalListPanel.innerHTML = list.map(function (item) {
       return (
-        '<button type="button" class="placeholder-row" data-item-kind="' + tab + '" data-item-title="' + escapeHtml(item.title) + '">' +
+        '<button type="button" class="placeholder-row" data-item-kind="' + itemKind + '" data-item-title="' + escapeHtml(item.title) + '">' +
           '<span class="placeholder-row-title">' + escapeHtml(item.title) + '</span>' +
           '<span class="placeholder-row-pill">' + escapeHtml(item.badge) + '</span>' +
         '</button>'
@@ -413,7 +374,9 @@
       );
     }).join("");
 
-    if (tab === "cours") {
+    if (isInfo) {
+      el.modalCtaBtn.innerHTML = "+ Ajouter une information (à venir)";
+    } else if (tab === "cours") {
       el.modalCtaBtn.innerHTML = "+ Ajouter une ressource (à venir)";
     } else {
       el.modalCtaBtn.innerHTML =
@@ -425,12 +388,13 @@
   // ---------- Vue 2 : Session QCM ----------
   function openQcmView(subjectId, seriesTitle) {
     var subject = findSubject(subjectId);
+    if (subject.kind === "info") return;
+
     state.activeView = "qcm";
     state.qcm.subjectId = subject.id;
     state.qcm.seriesTitle = seriesTitle || subject.qcmItems[0].title;
     state.qcm.questionIndex = 0;
 
-    // Ferme la modale proprement si ouverte
     el.modalOverlay.classList.remove("is-open");
     el.modalOverlay.hidden = true;
     document.body.classList.remove("modal-open");
@@ -441,8 +405,6 @@
     el.homeView.hidden = true;
     el.qcmView.hidden = false;
 
-    // Sélectionne B par défaut sur la question 01 si aucune sélection n'a encore été faite
-    // afin de refléter fidèlement l'écran Stitch d'aperçu
     var key = getQuestionKey(subject.id, 0);
     if (!state.qcm.answers[key]) {
       state.qcm.answers[key] = "B";
@@ -457,7 +419,6 @@
     state.activeView = "home";
     el.qcmView.hidden = true;
     el.homeView.hidden = false;
-    requestAnimationFrame(updateSliderButtons);
   }
 
   function getQuestionKey(subjectId, idx) {
@@ -568,7 +529,16 @@
       e.preventDefault();
       closeModal();
       closeQcmView();
-      el.sliderTrack.scrollTo({ left: 0, behavior: "smooth" });
+    });
+
+    el.cardsGrid.addEventListener("click", function (e) {
+      var card = e.target.closest(".subject-card");
+      if (!card) return;
+      openModal(card.getAttribute("data-subject-id"), state.defaultMode);
+    });
+
+    el.footerInfosBtn.addEventListener("click", function () {
+      openModal("infos");
     });
 
     document.querySelectorAll("[data-default-mode]").forEach(function (btn) {
@@ -618,7 +588,6 @@
       openQcmView("chimie", findSubject("chimie").qcmItems[0].title);
     });
 
-    // Fermeture des menus déroulants au clic extérieur
     document.addEventListener("click", function (e) {
       if (!e.target.closest(".search-wrapper")) {
         closeSearchDropdown();
@@ -646,6 +615,8 @@
       var kind = row.getAttribute("data-item-kind");
       if (kind === "qcm") {
         openQcmView(state.activeSubjectId, row.getAttribute("data-item-title"));
+      } else if (kind === "info") {
+        showToast("Emplacement vide — vos informations sur le concours seront intégrées ici.");
       } else {
         showToast("Emplacement vide — votre cours sera intégré ici.");
       }
@@ -653,7 +624,9 @@
 
     el.modalCtaBtn.addEventListener("click", function () {
       var subject = findSubject(state.activeSubjectId);
-      if (state.modalTab === "cours") {
+      if (subject.kind === "info") {
+        showToast("Fonction à venir : ajout des dates, modalités et barèmes ARES.");
+      } else if (state.modalTab === "cours") {
         showToast("Fonction à venir : import de vos fiches PDF et chapitres.");
       } else {
         openQcmView(subject.id, subject.qcmItems[0].title);
@@ -714,9 +687,7 @@
   }
 
   // Initialisation
-  renderSliderCards();
+  renderGridCards();
   renderQuickMenu();
-  initSliderEvents();
   bindEvents();
-  updateSliderButtons();
 })();

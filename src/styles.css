@@ -20,6 +20,8 @@
   --chem-end: #0369A1;
   --reasoning-start: #E11D48;
   --reasoning-end: #9F1239;
+  --info-start: #7C3AED;
+  --info-end: #4C1D95;
 
   --font-display: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
   --font-body: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -86,9 +88,9 @@ input:focus-visible,
 /* ---------- Vue 1 : Accueil & Slider ---------- */
 .home-shell {
   min-height: 100vh;
-  max-width: 1440px;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: var(--space-xl) var(--page-margin);
+  padding: 24px var(--page-margin);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -438,95 +440,82 @@ body.modal-open .home-shell {
   opacity: 0.9;
 }
 
-/* ---------- Slider horizontal des 5 matières ---------- */
-.slider-stage {
+/* ---------- Grille 3×2 plein écran (sans défilement) ---------- */
+.cards-stage {
   flex: 1;
   display: flex;
   align-items: center;
-  margin: 0 calc(var(--page-margin) * -1);
-}
-
-.slider-track {
   width: 100%;
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-lg);
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
-  padding: 76px var(--page-margin) 52px;
-  scrollbar-width: none;
-  cursor: grab;
-  -webkit-overflow-scrolling: touch;
 }
 
-.slider-track::-webkit-scrollbar {
-  display: none;
-}
-
-.slider-track.is-dragging {
-  cursor: grabbing;
-  scroll-behavior: auto;
-  scroll-snap-type: none;
+.cards-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 68px 28px;
+  padding: 58px 0 24px;
 }
 
 .subject-card {
   position: relative;
-  flex: 0 0 296px;
-  min-height: 416px;
+  width: 100%;
+  min-height: clamp(256px, 31vh, 336px);
   border: 0;
   border-radius: var(--radius-xl);
-  padding: var(--space-lg);
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   text-align: left;
   color: #FFFFFF;
   background: linear-gradient(145deg, var(--card-start), var(--card-end));
-  box-shadow: 0 24px 48px -12px var(--card-shadow);
-  scroll-snap-align: start;
+  box-shadow: 0 22px 44px -12px var(--card-shadow);
   cursor: pointer;
   overflow: visible;
   user-select: none;
   opacity: 0;
   transform: translateY(16px);
   animation: card-enter 420ms var(--ease-decelerate) forwards;
-  animation-delay: calc(var(--i, 0) * 55ms);
+  animation-delay: calc(var(--i, 0) * 50ms);
   transition: transform var(--dur-card) var(--ease-standard),
               box-shadow var(--dur-card) var(--ease-standard);
 }
 
 .subject-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 32px 58px -14px var(--card-shadow);
+  transform: translateY(-7px);
+  box-shadow: 0 30px 54px -14px var(--card-shadow);
 }
 
 .subject-card:active {
-  transform: translateY(-3px) scale(0.99);
+  transform: translateY(-2px) scale(0.99);
 }
 
 .subject-card-visual {
   position: absolute;
-  top: -62px;
-  left: 50%;
-  width: 168px;
-  height: 168px;
-  transform: translateX(-50%);
+  top: -54px;
+  left: 28px;
+  width: 152px;
+  height: 152px;
   pointer-events: none;
-  filter: drop-shadow(0 18px 24px rgba(10, 14, 26, 0.24));
+  filter: drop-shadow(0 16px 22px rgba(10, 14, 26, 0.24));
   transition: transform 280ms var(--ease-decelerate);
 }
 
+.subject-card-visual svg,
+.modal-visual svg {
+  overflow: visible;
+}
+
 .subject-card:hover .subject-card-visual {
-  transform: translateX(-50%) translateY(-7px) scale(1.045);
+  transform: translateY(-6px) scale(1.045);
 }
 
 .subject-card-watermark {
   position: absolute;
-  right: 14px;
-  top: 76px;
+  right: 18px;
+  top: 24px;
   font-family: var(--font-display);
-  font-size: 210px;
+  font-size: 185px;
   font-weight: 700;
   line-height: 1;
   color: rgba(255, 255, 255, 0.14);
@@ -540,7 +529,7 @@ body.modal-open .home-shell {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 120px;
+  margin-top: 76px;
 }
 
 .subject-card-badge {
@@ -559,16 +548,16 @@ body.modal-open .home-shell {
 .subject-card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.15;
   letter-spacing: -0.01em;
   color: #FFFFFF;
 }
 
 .subject-card-subtitle {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.92);
 }
@@ -577,7 +566,7 @@ body.modal-open .home-shell {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -592,7 +581,7 @@ body.modal-open .home-shell {
   transform: translateX(4px);
 }
 
-/* ---------- Footer & contrôles du slider ---------- */
+/* ---------- Footer ---------- */
 .bottom-bar {
   display: flex;
   align-items: center;
@@ -627,12 +616,6 @@ body.modal-open .home-shell {
 
 .footer-mode-link:hover {
   color: var(--ink);
-}
-
-.slider-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
 }
 
 .ctrl-pill {
@@ -1393,6 +1376,11 @@ body.modal-open .home-shell {
     max-width: 100%;
   }
 
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px 22px;
+  }
+
   .modal-card {
     grid-template-columns: 1fr;
     padding: var(--space-lg);
@@ -1406,11 +1394,6 @@ body.modal-open .home-shell {
 }
 
 @media (max-width: 720px) {
-  .subject-card {
-    flex: 0 0 264px;
-    min-height: 380px;
-  }
-
   .modal-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1425,6 +1408,17 @@ body.modal-open .home-shell {
 
   .qcm-footer {
     justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+    gap: 60px;
+  }
+
+  .subject-card {
+    min-height: 248px;
   }
 }
 
