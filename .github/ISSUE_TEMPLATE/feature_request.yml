@@ -1,0 +1,32 @@
+name: Proposer une fonctionnalité
+description: Suggérer une nouvelle fonctionnalité ou amélioration de l'application
+labels:
+  - enhancement
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module cible
+      options:
+        - feat/setup-project
+        - feat/auth-users
+        - feat/dashboard-student
+        - feat/qcm-engine
+        - feat/exam-blanc
+        - Transverse / Design
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objectif
+      description: Quel besoin étudiant ou technique cette fonctionnalité couvre-t-elle ?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Détails / Maquette Stitch
+      description: Précisez le fonctionnement souhaité et ajoutez un lien vers la maquette Stitch si disponible.
+    validations:
+      required: false

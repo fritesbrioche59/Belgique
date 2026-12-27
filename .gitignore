@@ -23,3 +23,11 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Documents lourds (à déposer sur le Google Drive partagé)
+*.pdf
+
+# Caches & builds supplémentaires
+.turbo/
+coverage/
+*.tsbuildinfo

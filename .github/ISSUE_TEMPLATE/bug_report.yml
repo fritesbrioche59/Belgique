@@ -1,0 +1,43 @@
+name: Signaler un bug
+description: Signaler un comportement inattendu ou une erreur sur la plateforme
+labels:
+  - bug
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module concerné
+      options:
+        - Socle technique (setup-project)
+        - Authentification / Profil (auth-users)
+        - Tableau de bord (dashboard-student)
+        - Moteur QCM (qcm-engine)
+        - Examen blanc (exam-blanc)
+        - Contenu QCM (data/*)
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description du bug
+      description: Décrivez clairement le problème rencontré.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Aller sur ...
+        2. Cliquer sur ...
+        3. Observer l'erreur ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+      description: Qu'est-ce qui aurait dû se passer ?
+    validations:
+      required: true
